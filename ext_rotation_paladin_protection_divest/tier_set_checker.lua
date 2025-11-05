@@ -3,6 +3,11 @@
 -- Vows of the Lucent Battalion
 
 local M = {}
+local izi = require("common/izi_sdk")
+
+-- Hero spec keystone talents for detection
+local TEMPLAR_KEYSTONE = izi.spell(431536)   -- Templar: Light's Deliverance
+local LIGHTSMITH_KEYSTONE = izi.spell(433583) -- Lightsmith: Holy Armaments
 
 -- ============================================================================
 -- TIER SET ITEM IDs (TWW Season 3)
@@ -188,15 +193,14 @@ end
 ---@param player game_object Player object
 ---@return string "templar" or "lightsmith" or "unknown"
 function M.DetectHeroSpec(player)
-    -- Check for Templar keystone talent: Shake the Heavens (431536)
-    -- Or Lightsmith keystone: Rite of Adjuration (433583)
-    
-    if core.spell_book.is_spell_learned(431536) then
+    -- Check hero specialization by checking keystone talent
+    if TEMPLAR_KEYSTONE:is_learned() then
         return "templar"
-    elseif core.spell_book.is_spell_learned(433583) then
+    elseif LIGHTSMITH_KEYSTONE:is_learned() then
         return "lightsmith"
     end
-    
+
+    -- Return unknown if cannot determine
     return "unknown"
 end
 
