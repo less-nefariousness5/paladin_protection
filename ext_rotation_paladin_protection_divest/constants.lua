@@ -56,41 +56,58 @@ M.DYNAMIC = {
 -- ============================================================================
 -- ENHANCED UTILITY FUNCTIONS (IZI SDK POWERED)
 -- ============================================================================
--- These complement spells.lua functions with additional capabilities
+-- ⚠️ CRITICAL PERFORMANCE WARNING: These functions create spell objects on EVERY call!
+-- ❌ DO NOT USE these functions in hot paths (rotation, defensives, etc.)
+-- ✅ RECOMMENDED: Use cached spell objects from spells.lua (e.g., S.JUDGMENT) instead.
+--
+-- These functions are DEPRECATED and kept only for:
+-- - Backward compatibility with existing code
+-- - One-time initialization checks
+-- - Debug/diagnostic purposes
+--
+-- MIGRATION GUIDE:
+--   BAD:  if C.UTILITIES.is_spell_ready(275779) then
+--   GOOD: if S.JUDGMENT:cooldown_up() then
 
 M.UTILITIES = {
-    -- Get spell range dynamically (by spell ID for flexibility)
+    ---@deprecated Use cached spell objects from spells.lua instead
+    -- ⚠️ PERFORMANCE WARNING: Creates new spell object on EVERY call
     get_spell_range = function(spell_id)
         local spell = izi.spell(spell_id)
         return spell.maximum_range or 0
     end,
-    
-    -- Check if spell is ready (by spell ID for flexibility)
+
+    ---@deprecated Use cached spell objects from spells.lua instead
+    -- ⚠️ PERFORMANCE WARNING: Creates new spell object on EVERY call
     is_spell_ready = function(spell_id)
         local spell = izi.spell(spell_id)
         return spell:cooldown_remains() <= 0
     end,
-    
-    -- Get spell cooldown duration (by spell ID for flexibility)
+
+    ---@deprecated Use cached spell objects from spells.lua instead
+    -- ⚠️ PERFORMANCE WARNING: Creates new spell object on EVERY call
     get_spell_cooldown = function(spell_id)
         local spell = izi.spell(spell_id)
         return spell:cooldown()
     end,
-    
-    -- Get max charges (by spell ID for flexibility)
+
+    ---@deprecated Use cached spell objects from spells.lua instead
+    -- ⚠️ PERFORMANCE WARNING: Creates new spell object on EVERY call
     get_max_charges = function(spell_id)
         local spell = izi.spell(spell_id)
         return spell:max_charges()
     end,
-    
-    -- Check if spell has charges (by spell ID for flexibility)
+
+    ---@deprecated Use cached spell objects from spells.lua instead
+    -- ⚠️ PERFORMANCE WARNING: Creates new spell object on EVERY call
     has_charges = function(spell_id)
         local spell = izi.spell(spell_id)
         local max_charges = spell:max_charges()
         return max_charges and max_charges > 1
     end,
-    
-    -- Get spell charges info (by spell ID for flexibility)
+
+    ---@deprecated Use cached spell objects from spells.lua instead
+    -- ⚠️ PERFORMANCE WARNING: Creates new spell object on EVERY call
     get_charges_info = function(spell_id)
         local spell = izi.spell(spell_id)
         return spell:charges_info()  -- Returns (cur, max, startMS, durationMS, modRate)

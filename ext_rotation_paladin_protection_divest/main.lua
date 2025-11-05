@@ -3,6 +3,7 @@
 
 local core = _G.core
 local izi = require("common/izi_sdk")
+izi.apply()  -- CRITICAL: Must call this immediately to patch game_object methods
 local spell_queue = require("common/modules/spell_queue")
 local plugin_helper = require("common/utility/plugin_helper")
 local control_panel_helper = require("common/utility/control_panel_helper")
@@ -212,9 +213,9 @@ local function on_update()
             local max_hp = RT.GetMaxHolyPower(player)
 
             -- Only cast if not at max Holy Power and Blessed Hammer is ready
-            if current_hp < max_hp and S.IsReady(204019) then
-                -- Use TryQueueTargetFast with skip_facing and skip_range since Blessed Hammer has no target requirement
-                if S.TryQueueTargetFast(204019, player, 1, "Blessed Hammer (OOC HP Gen)", false, {skip_facing = true, skip_range = true}) then
+            if current_hp < max_hp and S.BLESSED_HAMMER:cooldown_up() then
+                -- Use cast_safe with skip_facing and skip_range since Blessed Hammer has no target requirement
+                if S.BLESSED_HAMMER:cast_safe(player, "Blessed Hammer (OOC HP Gen)", {skip_facing = true, skip_range = true}) then
                     return  -- Exit to allow the cast to go through
                 end
             end

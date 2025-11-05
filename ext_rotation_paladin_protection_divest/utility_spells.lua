@@ -10,6 +10,14 @@ local unit_helper = require("common/utility/unit_helper")
 local S = require("spells")
 local C = require("constants")
 
+-- Module-level cached spell objects for utility spells
+local CRUSADER_AURA = izi.spell(32223)
+local DEVOTION_AURA = izi.spell(465)
+local HAND_OF_RECKONING = izi.spell(62124)
+local CLEANSE_TOXINS = izi.spell(213644)
+local REDEMPTION = izi.spell(7328)
+local INTERCESSION = izi.spell(391054)
+
 local M = {}
 
 -- Remix Time constants
@@ -100,14 +108,14 @@ function M.auto_aura(player, menu)
     if should_use_crusader then
         -- Need Crusader Aura (only when mounted)
         if not (has_crusader and has_crusader.is_active) then
-            if S.TryQueueTarget(C.UTILITY.AURA_CRUSADER, player, 1, "Crusader Aura", false, {skip_facing = true, skip_range = true}) then
+            if CRUSADER_AURA:cast_safe(player, "Crusader Aura", {skip_facing = true, skip_range = true}) then
                 return true
             end
         end
     else
         -- Need Devotion Aura (default)
         if not (has_devotion and has_devotion.is_active) then
-            if S.TryQueueTarget(C.UTILITY.AURA_DEVOTION, player, 1, "Devotion Aura", false, {skip_facing = true, skip_range = true}) then
+            if DEVOTION_AURA:cast_safe(player, "Devotion Aura", {skip_facing = true, skip_range = true}) then
                 return true
             end
         end
@@ -148,7 +156,7 @@ function M.auto_taunt(player, menu)
             -- If we're not tanking this target (status != 3 for secure aggro)
             if threat_data and not threat_data.is_tanking then
                 -- Lost threat - taunt it back
-                if S.TryQueueTarget(62124, enemy, 1, "Hand of Reckoning (Taunt)", false) then
+                if HAND_OF_RECKONING:cast_safe(enemy, "Hand of Reckoning (Taunt)") then
                     return true
                 end
             end
@@ -204,9 +212,9 @@ function M.auto_cleanse(player, menu)
         end
 
         if should_cleanse and has_dispellable_debuff(member) then
-            -- For party member spells, check if ready then queue directly (supports NPCs)
-            if S.IsReady(213644) then
-                if S.TryQueueTarget(213644, member, 1, "Cleanse Toxins", false) then
+            -- For party member spells, check if castable then cast directly (supports NPCs)
+            if CLEANSE_TOXINS:is_castable_to_unit(member) then
+                if CLEANSE_TOXINS:cast_safe(member, "Cleanse Toxins") then
                     return true
                 end
             end
@@ -289,7 +297,7 @@ function M.auto_rez_mouseover(player, menu)
     if player:is_casting() or player:is_channeling() then
         -- Check if we're casting a rez spell
         local casting_spell_id = player:get_active_spell_id()
-        if casting_spell_id == C.UTILITY.INTERCESSION or casting_spell_id == C.UTILITY.REDEMPTION then
+        if casting_spell_id == INTERCESSION:id() or casting_spell_id == REDEMPTION:id() then
             draw_rez_notification("Rezzing...", color.green(), menu)
         end
         return false
@@ -317,11 +325,11 @@ function M.auto_rez_mouseover(player, menu)
             local current_time = core.game_time()
 
             -- Choose spell based on combat status
-            local spell_id, spell_name
+            local rez_spell, spell_name
 
             if in_combat then
                 -- In combat: Use Intercession (combat rez)
-                spell_id = C.UTILITY.INTERCESSION
+                rez_spell = INTERCESSION
                 spell_name = "Intercession (Combat Rez)"
 
                 -- Intercession requires 3 Holy Power - check resource availability
@@ -334,14 +342,14 @@ function M.auto_rez_mouseover(player, menu)
                 end
             else
                 -- Out of combat: Use Redemption (normal rez)
-                spell_id = C.UTILITY.REDEMPTION
+                rez_spell = REDEMPTION
                 spell_name = "Redemption"
             end
 
             -- Check if spell has actual cooldown (not just GCD)
             -- For resurrection spells, we need to check the actual cooldown, not GCD
-            local cd_remaining = core.spell_book.get_spell_cooldown(spell_id)
-            local is_learned = core.spell_book.is_spell_learned(spell_id)
+            local cd_remaining = rez_spell:cooldown_remains()
+            local is_learned = core.spell_book.is_spell_learned(rez_spell:id())
 
             if not is_learned then
                 draw_rez_notification("Rez Spell Not Learned", color.red(), menu)
@@ -360,10 +368,9 @@ function M.auto_rez_mouseover(player, menu)
             -- Show "Rez Available" when mousing over dead party member with resources
             draw_rez_notification("Rez Available - Queueing...", color.cyan(), menu)
 
-            -- Queue the spell directly, bypassing normal validation
-            -- (Dead units may fail spell_helper checks, so use TryQueueTarget directly)
-            -- Use priority 2 (slightly higher than rotation) for combat rez
-            if S.TryQueueTarget(spell_id, mouseover, 2, spell_name, false) then
+            -- Cast the spell directly, bypassing normal validation
+            -- (Dead units may fail spell_helper checks, so use cast_safe directly)
+            if rez_spell:cast_safe(mouseover, spell_name) then
                 -- Set flag to block rotation for 3 seconds
                 M.is_rez_pending = true
                 rez_pending_time = current_time

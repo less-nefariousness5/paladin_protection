@@ -159,7 +159,7 @@ M.TryCastConsecration = function(target, message)
 end
 
 M.TryCastWordOfGlory = function(target, message)
-    target = target or izi.get_player()
+    target = target or izi.me()
     return M.WORD_OF_GLORY_SELF:cast_safe(target, message or "Word of Glory")
 end
 
@@ -208,7 +208,7 @@ M.TryCastMomentOfGlory = function(message)
 end
 
 M.TryCastLayOnHands = function(target, message)
-    target = target or izi.get_player()
+    target = target or izi.me()
     return M.LAY_ON_HANDS_SELF:cast_safe(target, message or "Lay on Hands")
 end
 
@@ -241,40 +241,52 @@ end
 -- ============================================================================
 -- UTILITY FUNCTIONS (simplified using IZI SDK)
 -- ============================================================================
+-- ⚠️ PERFORMANCE NOTE: These functions accept both spell objects and spell IDs.
+-- RECOMMENDED: Pass cached spell objects (from M.JUDGMENT, etc.) for best performance.
+-- The spell ID variant creates objects on-the-fly and should only be used for:
+-- - Dynamic spell ID lookups
+-- - One-time checks
+-- - Debug/diagnostic purposes
 
 -- Check if spell is ready (off cooldown and has resources)
+---@param spell_obj_or_id izi_spell|number Spell object (recommended) or spell ID (creates object on-the-fly)
+---@return boolean True if spell is ready to cast
+-- NOTE: Passing spell ID creates object on every call - pass cached spell objects when possible
 M.IsReady = function(spell_obj_or_id)
     if not spell_obj_or_id then return false end
-    
-    -- If it's already a spell object, use it directly
+
+    -- Preferred: spell object passed directly
     if type(spell_obj_or_id) == "table" and spell_obj_or_id.cooldown_up then
         return spell_obj_or_id:cooldown_up()
     end
-    
-    -- If it's a spell ID (number), create a spell object and check
+
+    -- Fallback: spell ID (creates object on-the-fly - less efficient)
     if type(spell_obj_or_id) == "number" then
         local spell_obj = izi.spell(spell_obj_or_id)
         return spell_obj:cooldown_up()
     end
-    
+
     return false
 end
 
 -- Check if spell has charges
+---@param spell_obj_or_id izi_spell|number Spell object (recommended) or spell ID (creates object on-the-fly)
+---@return boolean True if spell has at least one charge available
+-- NOTE: Passing spell ID creates object on every call - pass cached spell objects when possible
 M.HasCharges = function(spell_obj_or_id)
     if not spell_obj_or_id then return false end
-    
-    -- If it's already a spell object, use it directly
+
+    -- Preferred: spell object passed directly
     if type(spell_obj_or_id) == "table" and spell_obj_or_id.charges then
         return spell_obj_or_id:charges() > 0
     end
-    
-    -- If it's a spell ID (number), create a spell object and check
+
+    -- Fallback: spell ID (creates object on-the-fly - less efficient)
     if type(spell_obj_or_id) == "number" then
         local spell_obj = izi.spell(spell_obj_or_id)
         return spell_obj:charges() > 0
     end
-    
+
     return false
 end
 
@@ -285,56 +297,65 @@ M.GetCharges = function(spell_obj)
 end
 
 -- Check if talent is learned
+---@param spell_obj_or_id izi_spell|number Spell object (recommended) or spell ID (creates object on-the-fly)
+---@return boolean True if talent/spell is learned
+-- NOTE: Passing spell ID creates object on every call - pass cached spell objects when possible
 M.HasTalent = function(spell_obj_or_id)
     if not spell_obj_or_id then return false end
-    
-    -- If it's already a spell object, use it directly
+
+    -- Preferred: spell object passed directly
     if type(spell_obj_or_id) == "table" and spell_obj_or_id.is_learned then
         return spell_obj_or_id:is_learned()
     end
-    
-    -- If it's a spell ID (number), create a spell object and check
+
+    -- Fallback: spell ID (creates object on-the-fly - less efficient)
     if type(spell_obj_or_id) == "number" then
         local spell_obj = izi.spell(spell_obj_or_id)
         return spell_obj:is_learned()
     end
-    
+
     return false
 end
 
 -- Check if spell is on cooldown
+---@param spell_obj_or_id izi_spell|number Spell object (recommended) or spell ID (creates object on-the-fly)
+---@return boolean True if spell is ready (cooldown up)
+-- NOTE: Passing spell ID creates object on every call - pass cached spell objects when possible
 M.IsOnCooldown = function(spell_obj_or_id)
     if not spell_obj_or_id then return true end
-    
-    -- If it's already a spell object, use it directly
+
+    -- Preferred: spell object passed directly
     if type(spell_obj_or_id) == "table" and spell_obj_or_id.cooldown_up then
         return spell_obj_or_id:cooldown_up()
     end
-    
-    -- If it's a spell ID (number), create a spell object and check
+
+    -- Fallback: spell ID (creates object on-the-fly - less efficient)
     if type(spell_obj_or_id) == "number" then
         local spell_obj = izi.spell(spell_obj_or_id)
         return spell_obj:cooldown_up()
     end
-    
+
     return true
 end
 
 -- Get cooldown remaining
+---@param spell_obj_or_id izi_spell|number Spell object (recommended) or spell ID (creates object on-the-fly)
+---@return number Cooldown remaining in seconds (999 if invalid)
+-- NOTE: Passing spell ID creates object on every call - pass cached spell objects when possible
 M.GetCooldownRemaining = function(spell_obj_or_id)
     if not spell_obj_or_id then return 999 end
-    
-    -- If it's already a spell object, use it directly
+
+    -- Preferred: spell object passed directly
     if type(spell_obj_or_id) == "table" and spell_obj_or_id.cooldown_remains then
         return spell_obj_or_id:cooldown_remains()
     end
-    
-    -- If it's a spell ID (number), create a spell object and check
+
+    -- Fallback: spell ID (creates object on-the-fly - less efficient)
     if type(spell_obj_or_id) == "number" then
         local spell_obj = izi.spell(spell_obj_or_id)
         return spell_obj:cooldown_remains()
     end
-    
+
     return 999
 end
 
@@ -352,28 +373,33 @@ M.IsInMeleeRange = function(target, meters)
 end
 
 -- ============================================================================
--- LEGACY COMPATIBILITY FUNCTIONS (deprecated but maintained for compatibility)
+-- LEGACY COMPATIBILITY FUNCTIONS (DEPRECATED - DO NOT USE IN NEW CODE)
 -- ============================================================================
+-- WARNING: These functions exist only for backward compatibility.
+-- NEW CODE: Use M.TryCast() with izi_spell objects directly instead.
+-- MIGRATION: Convert spell IDs to izi_spell objects at module level.
 
--- Legacy function for backward compatibility - use TryCast instead
+---@deprecated Use M.TryCast with izi_spell objects instead
+-- Legacy function for backward compatibility - DO NOT USE IN NEW CODE
 M.TryQueueTarget = function(spell_id, target, priority, message, allow_movement, options)
     -- Convert spell ID to izi_spell object if needed
     local spell_obj = spell_id
     if type(spell_id) == "number" then
         spell_obj = izi.spell(spell_id)
     end
-    
+
     return M.TryCast(spell_obj, target, message, options)
 end
 
--- Legacy function for backward compatibility - use TryCast instead
+---@deprecated Use M.TryCast with izi_spell objects instead
+-- Legacy function for backward compatibility - DO NOT USE IN NEW CODE
 M.TryQueueTargetFast = function(spell_id, target, priority, message, allow_movement, options)
     -- Convert spell ID to izi_spell object if needed
     local spell_obj = spell_id
     if type(spell_id) == "number" then
         spell_obj = izi.spell(spell_id)
     end
-    
+
     -- For fast casting, skip GCD check
     local opts = options or {}
     opts.skip_gcd = true

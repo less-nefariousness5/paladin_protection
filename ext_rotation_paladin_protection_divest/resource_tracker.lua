@@ -112,7 +112,15 @@ M.ShouldCastJudgmentUrgent = function()
     return false
 end
 
--- Legacy function for backward compatibility (accepts spell_id parameter)
+-- ============================================================================
+-- LEGACY COMPATIBILITY FUNCTIONS (DEPRECATED - DO NOT USE IN NEW CODE)
+-- ============================================================================
+-- WARNING: These functions exist only for backward compatibility.
+-- NEW CODE: Use M.GetJudgmentCharges() and M.CountNearbyEnemies() directly.
+-- MIGRATION: Remove unnecessary spell_id and player parameters from calls.
+
+---@deprecated Use M.GetJudgmentCharges() instead (no parameters needed)
+-- Legacy function for backward compatibility - DO NOT USE IN NEW CODE
 M.GetJudgmentChargesLegacy = function(spell_id)
     -- For backward compatibility - can accept spell_id but uses IZI SDK
     if spell_id == 20271 then  -- Baseline Judgment
@@ -141,7 +149,8 @@ M.CountNearbyValidEnemies = function(range)
     end)
 end
 
--- Legacy function for backward compatibility (accepts player parameter)
+---@deprecated Use M.CountNearbyEnemies(range) instead (player parameter not needed)
+-- Legacy function for backward compatibility - DO NOT USE IN NEW CODE
 M.CountNearbyEnemiesLegacy = function(player, range)
     -- For backward compatibility - player parameter not needed with IZI SDK
     return M.CountNearbyEnemies(range)
