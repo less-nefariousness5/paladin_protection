@@ -3,6 +3,7 @@
 
 local core = _G.core
 local izi = require("common/izi_sdk")
+izi.apply()  -- CRITICAL: Must call this immediately to patch game_object methods
 local spell_queue = require("common/modules/spell_queue")
 local plugin_helper = require("common/utility/plugin_helper")
 local control_panel_helper = require("common/utility/control_panel_helper")

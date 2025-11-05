@@ -92,6 +92,11 @@ end
 -- ============================================================================
 
 M.Run = function(player, menu)
+    -- Exit early if mounted (prevent casting errors)
+    if player:is_mounted() then
+        return false
+    end
+
     local target = player:get_target()
 
     -- ========================================================================
@@ -124,8 +129,13 @@ M.Run = function(player, menu)
             local nearby_enemies = player:get_enemies_in_range(40)
 
             if nearby_enemies and #nearby_enemies > 0 then
-                -- Use nearest enemy as target for rotation
-                target = nearby_enemies[1]
+                -- Validate first enemy before using
+                local first_enemy = nearby_enemies[1]
+                if first_enemy and first_enemy:is_valid() and first_enemy:is_alive() then
+                    target = first_enemy
+                else
+                    return false  -- No valid enemies
+                end
             else
                 return false  -- No enemies in range
             end
@@ -216,8 +226,12 @@ M.Run = function(player, menu)
             -- If no valid target, try to find one for the Grand Crusader proc
             local nearby_enemies = player:get_enemies_in_range(30)
             if nearby_enemies and #nearby_enemies > 0 then
-                if S.AVENGERS_SHIELD:cast_safe(nearby_enemies[1], "Avenger's Shield (Grand Crusader - Auto Target)", {skip_facing = true}) then
-                    return true
+                -- Validate first enemy before using
+                local first_enemy = nearby_enemies[1]
+                if first_enemy and first_enemy:is_valid() and first_enemy:is_alive() then
+                    if S.AVENGERS_SHIELD:cast_safe(first_enemy, "Avenger's Shield (Grand Crusader - Auto Target)", {skip_facing = true}) then
+                        return true
+                    end
                 end
             end
         end

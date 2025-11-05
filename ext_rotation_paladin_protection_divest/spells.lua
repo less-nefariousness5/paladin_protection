@@ -352,28 +352,33 @@ M.IsInMeleeRange = function(target, meters)
 end
 
 -- ============================================================================
--- LEGACY COMPATIBILITY FUNCTIONS (deprecated but maintained for compatibility)
+-- LEGACY COMPATIBILITY FUNCTIONS (DEPRECATED - DO NOT USE IN NEW CODE)
 -- ============================================================================
+-- WARNING: These functions exist only for backward compatibility.
+-- NEW CODE: Use M.TryCast() with izi_spell objects directly instead.
+-- MIGRATION: Convert spell IDs to izi_spell objects at module level.
 
--- Legacy function for backward compatibility - use TryCast instead
+---@deprecated Use M.TryCast with izi_spell objects instead
+-- Legacy function for backward compatibility - DO NOT USE IN NEW CODE
 M.TryQueueTarget = function(spell_id, target, priority, message, allow_movement, options)
     -- Convert spell ID to izi_spell object if needed
     local spell_obj = spell_id
     if type(spell_id) == "number" then
         spell_obj = izi.spell(spell_id)
     end
-    
+
     return M.TryCast(spell_obj, target, message, options)
 end
 
--- Legacy function for backward compatibility - use TryCast instead
+---@deprecated Use M.TryCast with izi_spell objects instead
+-- Legacy function for backward compatibility - DO NOT USE IN NEW CODE
 M.TryQueueTargetFast = function(spell_id, target, priority, message, allow_movement, options)
     -- Convert spell ID to izi_spell object if needed
     local spell_obj = spell_id
     if type(spell_id) == "number" then
         spell_obj = izi.spell(spell_id)
     end
-    
+
     -- For fast casting, skip GCD check
     local opts = options or {}
     opts.skip_gcd = true
